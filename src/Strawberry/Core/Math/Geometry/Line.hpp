@@ -80,8 +80,7 @@ namespace Strawberry::Core::Math::Geometry
 
             double determinant = v1[0] * v2[1] - v2[0] * v1[1];
             double scale = v1.Magnitude() * v2.Magnitude();
-            if (scale <= std::numeric_limits<T>::epsilon() ||
-                std::abs(determinant) <= std::numeric_limits<T>::epsilon() * scale)
+            if (std::abs(determinant) <= std::numeric_limits<T>::epsilon() * scale)
             {
                 return NullOpt;
             }
