@@ -105,6 +105,7 @@ if (NOT TARGET StrawberryCore)
     src/Strawberry/Core/Math/Geometry/Intersection.hpp
     src/Strawberry/Core/Math/Geometry/Line.hpp
     src/Strawberry/Core/Math/Geometry/LineSegment.hpp
+    src/Strawberry/Core/Math/Geometry/MTV.hpp
     src/Strawberry/Core/Math/Geometry/Plane.hpp
     src/Strawberry/Core/Math/Geometry/PointSet.hpp
     src/Strawberry/Core/Math/Geometry/Polygon.hpp

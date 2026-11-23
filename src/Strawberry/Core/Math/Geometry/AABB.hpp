@@ -1,10 +1,11 @@
 #pragma once
 
 
+#include "Strawberry/Core/Math/Geometry/MTV.hpp"
+#include "Strawberry/Core/Math/Geometry/Shape.hpp"
 #include "Strawberry/Core/Math/Matrix.hpp"
 #include "Strawberry/Core/Math/Transformations.hpp"
 #include "Strawberry/Core/Math/Vector.hpp"
-#include "Strawberry/Core/Math/Geometry/Shape.hpp"
 #include "Strawberry/Core/Types/Optional.hpp"
 #include <algorithm>
 
@@ -264,7 +265,7 @@ namespace Strawberry::Core::Math::Geometry
 
 
 	template <typename T, unsigned int D>
-	struct MTVCalculator<AABB<T, D>, AABB<T, D>>
+	struct MTV<AABB<T, D>, AABB<T, D>>
 	{
 		using Result = Vector<T, D>;
 

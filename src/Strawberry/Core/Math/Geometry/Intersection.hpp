@@ -1,35 +1,13 @@
 #pragma once
 
 
+#include "Strawberry/Core/Math/Geometry/MTV.hpp"
 #include <compare>
 #include <type_traits>
 
 
 namespace Strawberry::Core::Math::Geometry
 {
-	template <typename A, typename B>
-	struct MTVCalculator;
-
-
-	template <typename A, typename B>
-	concept HasMTVCalculator = requires()
-	{
-		sizeof(MTVCalculator<A, B>);
-	};
-
-
-	template <typename A, typename B> requires requires { sizeof(MTVCalculator<B, A>); }
-	struct MTVCalculator<A, B>
-	{
-		using Result = MTVCalculator<B, A>::Result;
-
-		constexpr Result operator()(const A& a, const B& b) const noexcept
-		{
-			return -1 * MTVCalculator<B, A>(b, a);
-		}
-	};
-
-
 	/// Base template delcaration for collision tests.
 	template <typename A, typename B>
 	struct IntersectionTest;
@@ -77,9 +55,9 @@ namespace Strawberry::Core::Math::Geometry
 			return TestType{}(self, other);
 		}
 
-		auto MTV(this const auto& a, const auto& b) noexcept requires HasMTVCalculator<std::decay_t<decltype(a)>, std::decay_t<decltype(b)>>
+		auto GetMTV(this const auto& a, const auto& b) noexcept requires requires () { sizeof(MTV<std::decay_t<decltype(a)>, std::decay_t<decltype(b)>>); }
 		{
-			using Calculator = MTVCalculator<
+			using Calculator = MTV<
 				std::decay_t<decltype(a)>,
 				std::decay_t<decltype(b)>>;
 

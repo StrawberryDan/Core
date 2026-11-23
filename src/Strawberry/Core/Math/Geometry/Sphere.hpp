@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Strawberry/Core/Math/Geometry/AABB.hpp"
+#include "Strawberry/Core/Math/Geometry/MTV.hpp"
 #include "Strawberry/Core/Math/Geometry/Shape.hpp"
 #include "Strawberry/Core/Math/Geometry/Transformation.hpp"
 #include "Strawberry/Core/Math/Vector.hpp"
@@ -116,7 +117,7 @@ namespace Strawberry::Core::Math::Geometry
 
 
 	template <typename T, unsigned D>
-	struct MTVCalculator<Sphere<T, D>, Sphere<T, D>>
+	struct MTV<Sphere<T, D>, Sphere<T, D>>
 	{
 		using Result = Vector<T, D>;
 
@@ -167,7 +168,7 @@ namespace Strawberry::Core::Math::Geometry
 
 
 	template <typename T, unsigned int D>
-	struct MTVCalculator<AABB<T, D>, Sphere<T, D>>
+	struct MTV<AABB<T, D>, Sphere<T, D>>
 	{
 		using Result = Vector<T, D>;
 
