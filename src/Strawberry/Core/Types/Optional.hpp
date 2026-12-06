@@ -9,6 +9,8 @@
 #include "Strawberry/Core/Types/NullValue.hpp"
 // Standard Library
 #include <concepts>
+#include <type_traits>
+#include <utility>
 
 
 namespace Strawberry::Core
@@ -33,15 +35,13 @@ namespace Strawberry::Core
     template <typename T>
     struct IsOptional_v
         : std::false_type
-    {
-    };
+    {};
 
 
     template <typename T>
     struct IsOptional_v<Optional<T>>
         : std::true_type
-    {
-    };
+    {};
 
 
     template <typename T>
@@ -68,6 +68,19 @@ namespace Strawberry::Core
         auto& operator=(this auto&& self, NullOpt_t) noexcept
         {
             self.Reset();
+            return self;
+        }
+
+        template <typename Self>
+        OptionalCommon& operator=(this Self&& self, const Optional<T>& rhs)
+        {
+            if (rhs.HasValue())
+                if constexpr (std::is_rvalue_reference_v<Self>)
+                    self = rhs.Unwrap();
+                else
+                    self = rhs.Value();
+            else
+                std::forward<Self>(self).Reset();
             return self;
         }
 
@@ -233,8 +246,7 @@ namespace Strawberry::Core
 
         Optional(NullOpt_t)
             : Optional()
-        {
-        }
+        {}
 
 
         template <typename Arg>
@@ -244,114 +256,16 @@ namespace Strawberry::Core
         {}
 
 
-        Optional(const Optional& rhs) requires(std::is_copy_constructible_v<T>)
-            : mHasValue(rhs.mHasValue)
-        {
-            if (rhs)
-            {
-                std::construct_at(&mPayload, rhs.Value());
-            }
-        }
-
-
-        Optional(Optional&& rhs) noexcept requires(std::is_move_constructible_v<T>)
-            : mHasValue(false)
-        {
-            if (rhs.HasValue())
-            {
-                mHasValue = true;
-                std::construct_at(&mPayload, std::move(rhs.Unwrap()));
-            }
-        }
-
-
         template <typename T2>
-        Optional& operator=(T2&& t2)
+        Optional& operator=(T2&& t2) requires (!IsOptional<T2>)
         {
-            if constexpr (IsOptional<std::decay_t<T2>>)
+            if (requires { mPayload = std::forward<T2>(t2); } && HasValue())
             {
-                if (t2.HasValue())
-                {
-                    if (requires { mPayload = t2.Unwrap(); } && HasValue())
-                    {
-                        mPayload = t2.Unwrap();
-                    }
-                    else if (requires { mPayload = t2.Value(); } && HasValue())
-                    {
-                        mPayload = t2.Value();
-                    }
-                    else
-                    {
-                        Emplace(t2.Value());
-                    }
-                }
-                else
-                {
-                    Reset();
-                }
+                mPayload = std::forward<T2>(t2);
             }
             else
             {
-                if (requires { mPayload = std::forward<T2>(t2); } && HasValue())
-                {
-                    mPayload = std::forward<T2>(t2);
-                }
-                else
-                {
-                    Emplace(std::forward<T2>(t2));
-                }
-            }
-
-            return *this;
-        }
-
-
-        Optional& operator=(const Optional& rhs)
-            requires (std::is_copy_constructible_v<T> || std::is_copy_assignable_v<T>)
-        {
-            if constexpr (std::is_copy_assignable_v<T>)
-            {
-                if (rhs.HasValue())
-                {
-                    if (HasValue())
-                    {
-                        mPayload = rhs.Value();
-                    }
-                    else
-                    {
-                        Emplace(rhs.Value());
-                    }
-                }
-            }
-            else if constexpr (std::is_copy_constructible_v<T>)
-            {
-                Emplace(rhs.Value());
-            }
-
-            return *this;
-        }
-
-
-        Optional& operator=(Optional&& rhs) noexcept
-            requires (std::is_move_constructible_v<T> || std::is_move_assignable_v<T>)
-        {
-            if constexpr (std::is_move_assignable_v<T>)
-            {
-                if (rhs.HasValue())
-                {
-                    if (HasValue())
-                    {
-                        mPayload = std::move(rhs.Unwrap());
-                    }
-                    else
-                    {
-                        Emplace(std::move(rhs.Unwrap()));
-                    }
-                }
-            }
-            else if constexpr (std::is_move_constructible_v<T>)
-            {
-                Emplace(std::move(rhs.Unwrap()));
+                Emplace(std::forward<T2>(t2));
             }
 
             return *this;
@@ -362,7 +276,6 @@ namespace Strawberry::Core
         {
             if (mHasValue)
             {
-                mHasValue = false;
                 std::destroy_at(&mPayload);
             }
         }
@@ -440,38 +353,42 @@ namespace Strawberry::Core
         {}
 
 
-        Optional(T value)
-            : mValue(value)
+        template <typename T2>
+        Optional(T2&& value)
+            : mValue(std::forward<T2>(value))
         {}
 
 
         Optional(const Optional& rhs)
-            : mValue(rhs.mValue)
+            : mValue(rhs.Value())
         {}
 
 
         Optional(Optional&& rhs) noexcept
-            : mValue(std::exchange(rhs.mValue, Null))
+        : mValue(rhs.Unwrap())
         {}
 
 
-        Optional& operator=(T value)
+        template <typename LikeT>
+        requires (!IsOptional<LikeT>
+                  && (std::movable<T> || std::copyable<T>))
+        Optional& operator=(LikeT&& value)
         {
-            mValue = value;
-            return *this;
-        }
-
-
-        Optional& operator=(const Optional& rhs)
-        {
-            mValue = rhs.mValue;
-            return *this;
-        }
-
-
-        Optional& operator=(Optional&& rhs) noexcept
-        {
-            mValue = std::exchange(rhs.mValue, Null);
+            if constexpr (std::movable<T> || std::copyable<T>)
+            {
+                if (HasValue())
+                {
+                    mValue = std::forward<LikeT>(value);
+                }
+                else
+                {
+                    Emplace(std::forward<LikeT>(value));
+                }
+            }
+            else if constexpr (std::constructible_from<T, LikeT>)
+            {
+                Emplace(std::forward<LikeT>(value));
+            }
             return *this;
         }
 
@@ -482,10 +399,10 @@ namespace Strawberry::Core
         }
 
 
-        T& Value()
+        decltype(auto) Value(this auto&& self)
         {
-            Assert(HasValue());
-            return mValue;
+            Assert(std::forward<decltype(self)>(self).HasValue());
+            return std::forward_like<decltype(self)>(self.mValue);
         }
 
 
@@ -496,9 +413,17 @@ namespace Strawberry::Core
         }
 
 
+        template<typename... Args>
+        void Emplace(Args&&... args)
+        {
+            if (HasValue()) std::destroy_at(mValue);
+            std::construct_at(&mValue, std::forward<Args>(args)...);
+        }
+
+
         void Reset()
         {
-            mValue = Null;
+            Emplace(Null);
         }
 
 
