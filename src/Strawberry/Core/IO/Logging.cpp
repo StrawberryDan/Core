@@ -37,9 +37,9 @@ namespace Strawberry::Core
 	Logging::Level Logging::GetLevel()
 	{
 #if STRAWBERRY_DEBUG
-		return sLogLevel.UnwrapOr(Level::Debug);
+		return sLogLevel.ValueOr(Level::Debug);
 #else
-		return sLogLevel.UnwrapOr(Level::Error);
+		return sLogLevel.ValueOr(Level::Error);
 #endif
 	}
 

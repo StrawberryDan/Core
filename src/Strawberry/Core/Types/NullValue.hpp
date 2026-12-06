@@ -11,8 +11,13 @@
 //----------------------------------------------------------------------------------------------------------------------
 namespace Strawberry::Core
 {
+    template <typename T, T Null>
+    class NullableValue
+    {};
+
+
 	template<std::integral T, T Null>
-	class NullValue
+	class NullableValue<T, Null>
 	{
 	public:
 		using Inner = T;
@@ -21,10 +26,10 @@ namespace Strawberry::Core
 		static constexpr T NULL_VALUE = Null;
 
 
-		NullValue() = default;
+		NullableValue() = default;
 
 
-		NullValue(T value)
+		NullableValue(T value)
 			: mValue(value) {}
 
 
@@ -40,25 +45,25 @@ namespace Strawberry::Core
 		}
 
 
-		NullValue& operator++()
+		NullableValue& operator++()
 		{
 			return mValue++;
 		}
 
 
-		NullValue& operator++(int)
+		NullableValue& operator++(int)
 		{
 			return ++mValue;
 		}
 
 
-		NullValue& operator--()
+		NullableValue& operator--()
 		{
 			return mValue--;
 		}
 
 
-		NullValue& operator--(int)
+		NullableValue& operator--(int)
 		{
 			return --mValue;
 		}
@@ -70,8 +75,9 @@ namespace Strawberry::Core
 
 
 	template<std::integral T>
-	using NonZero = NullValue<T, T{0}>;
+	using NonZero = NullableValue<T, T{0}>;
+
 
 	template<std::integral T>
-	using NonMax = NullValue<T, std::numeric_limits<T>::max()>;
+	using NonMax = NullableValue<T, std::numeric_limits<T>::max()>;
 }

@@ -1,22 +1,29 @@
 #include "Strawberry/Core/Types/Optional.hpp"
+#include "Strawberry/Core/Types/NullValue.hpp"
 
 
-using namespace Strawberry;
+using namespace Strawberry::Core;
 
 
 int main()
 {
-	Core::Optional<int> a = 0;
-	Core::Optional<int> b = 1;
-	Core::Optional<int> c = 0;
-	Core::Optional<int> d = Core::NullOpt;
+	Optional<int> a = 0;
+	Optional<int> b = 1;
+	Optional<int> c = 0;
+	Optional<int> d = NullOpt;
 
-	Core::AssertEQ(a, 0);
-	Core::AssertEQ(b, 1);
-	Core::AssertNEQ(a, 1);
-	Core::AssertNEQ(b, 0);
+	AssertEQ(a, 0);
+	AssertEQ(b, 1);
+	AssertNEQ(a, 1);
+	AssertNEQ(b, 0);
 
-	Core::AssertNEQ(a, b);
-	Core::AssertEQ(a, c);
-	Core::AssertNEQ(a, d);
+	AssertNEQ(a, b);
+	AssertEQ(a, c);
+	AssertNEQ(a, d);
+
+    Optional<int*> e;
+    static_assert(sizeof(e) == sizeof(int*));
+
+    Optional<NonZero<int>> f;
+    static_assert(sizeof(f) == sizeof(int));
 }
